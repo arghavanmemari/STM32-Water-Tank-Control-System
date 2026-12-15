@@ -1,0 +1,45 @@
+# Proteus temporary, backup, and simulation artifacts
+*.pdsprj.bak
+Last Loaded *.pdsprj
+Backup Of *.pdsprj
+*.DBK
+*.PWI
+*.SDF
+*.workspace
+*.log
+*.err
+*.tmp
+
+# STM32CubeIDE / Keil / Eclipse / C-C++ build outputs
+Debug/
+Release/
+build/
+*.o
+*.d
+*.su
+*.cyclo
+*.list
+*.map
+*.elf
+*.bin
+*.axf
+*.lnp
+*.dep
+*.crf
+*.uvguix.*
+*.hex
+!firmware/proje.hex
+
+# IDE & editor settings
+.metadata/
+.settings/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
