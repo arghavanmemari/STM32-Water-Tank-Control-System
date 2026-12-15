@@ -4,32 +4,36 @@
 
 ## Overview
 
-A university coursework project for controlling water level and temperature in a tank using an **STM32F103C8** microcontroller in **Embedded C (STM32 HAL)** and simulated in **Proteus 8**.
+A microprocessors coursework project for monitoring and controlling water tank level and temperature on an **STM32F103C8** microcontroller using **Embedded C (STM32 HAL)**, simulated in **Proteus 8**.
 
-The microcontroller reads distance from an `HC-SR04` ultrasonic sensor and temperature from an `LM35` sensor, drives a pump and heater through an `L298` driver using PWM, displays readings and `RTC` time on an `LM041L` (20x4) LCD, and lets the user change the setpoint or clock via a 4x4 keypad (`MM74C922` encoder).
+The firmware measures tank distance with an `HC-SR04` ultrasonic sensor and temperature with an `LM35` analog sensor, drives a pump motor and heater load via PWM through an `L298` dual H-bridge, shows live readings and `RTC` clock time on a `20x4` character LCD (`LM041L`), and reads user menu inputs from a 4x4 keypad encoded by an `MM74C922`.
 
-## Main Components & Pins
+## Components & STM32 Pinout
 
-| Component | Purpose | STM32 Pin / Peripheral |
+| Component | Role | STM32 Pin / Peripheral |
 |---|---|---|
-| `STM32F103C8` | Main microcontroller | `HSE` + `PLL`, `LSE` for `RTC` |
-| `HC-SR04` | Water level measurement | `PA1` (Trigger), `PA0` (`TIM2_CH1` Echo) |
-| `LM35` | Temperature sensing | `PA2` (`ADC1` Channel 2) |
-| `L298` + DC Motor | Water pump (`OUT1`/`OUT2`) | `PB6` (`ENA` / `TIM4_CH1` PWM) |
-| `L298` + `10k` Resistor (`R1`) | Heater load (`OUT3`/`OUT4`) | `PA6` (`ENB` / `TIM3_CH1` PWM) |
-| `LM041L` (20x4 LCD) | Display values & menu | `PA3`, `PA4`, `PA5`, `PA7`, `PA8`, `PA9`, `PA10` |
-| `MM74C922` + 4x4 Keypad | Menu & settings input | `PA11` (`EXTI15_10`), `PA12–PA15` |
-| Virtual Terminal | Serial log (`115200` baud) | `PB10` (`USART3_TX`) |
+| `STM32F103C8` | Main MCU | `HSE` + `PLL`, `LSE` for `RTC` |
+| `HC-SR04` | Ultrasonic level/distance sensor | `PA1` (Trigger), `PA0` (`TIM2_CH1` input capture Echo) |
+| `LM35` | Analog temperature sensor | `PA2` (`ADC1` Channel 2) |
+| `L298` + DC Motor | Water pump drive (`OUT1`/`OUT2`) | `PB6` (`ENA` / `TIM4_CH1` PWM) |
+| `L298` + `10 kΩ` Load (`R1`) | Simulated heater load (`OUT3`/`OUT4`) | `PA6` (`ENB` / `TIM3_CH1` PWM) |
+| `LM041L` (`20x4` LCD) | Live readings & settings menu | `PA3`, `PA4`, `PA5`, `PA7`, `PA8`, `PA9`, `PA10` |
+| `MM74C922` + 4x4 Keypad | Menu navigation & numeric entry | `PA11` (`EXTI15_10` data-available IRQ), `PA12–PA15` |
+| Virtual Terminal | UART status messages (`115200` baud) | `PB10` (`USART3_TX`) |
 
-## How to Run the Proteus Simulation
+## Running the Proteus Simulation
 
-1. Open [simulation/proje.pdsprj](simulation/proje.pdsprj) in **Proteus 8 Professional**.
-2. Double-click the `STM32F103C8` (`U1`) component and make sure its Program File points to [firmware/proje.hex](firmware/proje.hex).
-3. Start the simulation.
-   - The LCD shows current distance (`dist`), `set point` (default `50`), temperature (`temp`), and `RTC` time. If temperature drops below `40`, the LCD shows `TOO COLD`.
-   - Press `on` on the keypad to open the menu, use `+` / `-` to choose **SetPoint** (`< 50`) or **Time**, and press `on` to confirm.
+1. Open [`simulation/proje.pdsprj`](simulation/proje.pdsprj) in **Proteus 8 Professional**.
+2. Double-click `U1` (`STM32F103C8`) and confirm its **Program File** points to [`firmware/proje.hex`](firmware/proje.hex).
+3. Press **Play**:
+   - The LCD displays measured distance (`dist`), `set point` (default `50`), temperature (`temp`), and `RTC` time (`HH:MM:SS`), plus a `TOO COLD` warning below `40 °C`.
+   - Press `on` on the keypad to open the settings menu, use `+` / `-` to select **1-SetPoint** (`< 50`) or **2-Time** (`Hour` / `Min` / `Sec`), and press `on` to confirm.
+4. Recorded simulation video: [`video/dig.wmv`](video/dig.wmv) · Report (Persian): [`documentation/project-report-fa.pdf`](documentation/project-report-fa.pdf)
 
-> **Note:** [firmware/main.c](firmware/main.c) contains the STM32 HAL application code (`main.h`, `LiquidCrystal.h`, and HAL library files are not included in this repo, so use `firmware/proje.hex` to run the simulation directly).
+> [!NOTE]
+> [`firmware/main.c`](firmware/main.c) contains the STM32CubeMX / HAL application code. The generated CubeMX driver tree and `LiquidCrystal.h` header are not bundled in this repository, so use [`firmware/proje.hex`](firmware/proje.hex) directly in Proteus.
+
+![Proteus Simulation Running](images/proteus.png)
 
 ## Repository Structure
 
@@ -38,21 +42,17 @@ STM32-Water-Tank-Control-System/
 ├── .gitignore
 ├── README.md
 ├── documentation/
-│   ├── README.md
-│   └── project-report-fa.pdf    # Persian project report
+│   └── project-report-fa.pdf    # Coursework report (Persian)
 ├── firmware/
-│   ├── README.md
-│   ├── main.c                   # STM32 HAL source code
-│   └── proje.hex                # Compiled firmware for Proteus
+│   ├── main.c                   # STM32 HAL application source
+│   └── proje.hex                # Precompiled hex for Proteus
 ├── images/
-│   ├── README.md
 │   ├── circuit-overview.png
 │   └── proteus.png
 ├── simulation/
-│   ├── README.md
-│   └── proje.pdsprj             # Proteus 8 schematic & simulation
+│   └── proje.pdsprj             # Proteus 8 simulation project
 └── video/
-    └── dig.wmv                  # Simulation demo video
+    └── dig.wmv                  # Recorded simulation walkthrough
 ```
 
 ## Author
